@@ -1,0 +1,9 @@
+# Patterns of intentionally untracked files that Git should ignore
+
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# IDE settings
+.zed/
