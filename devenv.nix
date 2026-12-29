@@ -5,8 +5,9 @@
 
 {
   # See full reference at https://devenv.sh/reference/options/
-
-  packages = [ pkgs.git ];
-
+  packages = [
+    pkgs.git
+    pkgs.templ
+  ];
   languages.go.enable = true;
 }
