@@ -56,10 +56,9 @@ templ Layout(title string, started bool, content templ.Component) {
 			<!-- Tailwind CSS CDN -->
 			<script src="https://cdn.tailwindcss.com"></script>
 			<!-- Datastar Client Script -->
-			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.0-beta.6/bundles/datastar.js"></script>
+			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"></script>
 		</head>
 		<body class="h-full flex flex-col antialiased">
-			<div data-init="@get('/events', { retry: 'always', retryMaxCount: 100 })"></div>
 			<header class="bg-slate-800 border-b border-slate-700 px-6 py-4 shadow-md">
 				<div class="max-w-7xl mx-auto flex items-center justify-between">
 					<h1 class="text-2xl font-bold tracking-tight text-amber-400 flex items-center gap-2">
@@ -76,6 +75,7 @@ templ Layout(title string, started bool, content templ.Component) {
 			<footer class="bg-slate-800 border-t border-slate-700 py-3 text-center text-xs text-slate-400">
 				Basketballturnier • Webanwendung ohne Authentifizierung
 			</footer>
+			<div data-init="@get('/events', { retry: 'always', retryMaxCount: 100 })"></div>
 		</body>
 	</html>
 }
