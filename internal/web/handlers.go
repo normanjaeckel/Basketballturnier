@@ -34,12 +34,11 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 
 func formatDatastarPatch(selector, fragments string) string {
 	var sb strings.Builder
-	sb.WriteString("event: datastar-patch\n")
+	sb.WriteString("event: datastar-patch-elements\n")
 	sb.WriteString("data: selector " + selector + "\n")
-	sb.WriteString("data: merge morph\n")
-	
+
 	for _, line := range strings.Split(fragments, "\n") {
-		sb.WriteString("data: fragments " + line + "\n")
+		sb.WriteString("data: elements " + line + "\n")
 	}
 	sb.WriteString("\n")
 	return sb.String()
