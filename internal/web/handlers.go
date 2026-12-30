@@ -36,6 +36,7 @@ func formatDatastarPatch(selector, fragments string) string {
 	var sb strings.Builder
 	sb.WriteString("event: datastar-patch-elements\n")
 	sb.WriteString("data: selector " + selector + "\n")
+	sb.WriteString("data: mode inner\n")
 
 	for _, line := range strings.Split(fragments, "\n") {
 		sb.WriteString("data: elements " + line + "\n")
