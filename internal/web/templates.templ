@@ -83,27 +83,57 @@ templ SetupView(errorMsg string) {
 	<div class="max-w-2xl mx-auto bg-slate-800 rounded-xl shadow-xl border border-slate-700 p-6 md:p-8 mt-6">
 		<h2 class="text-xl font-semibold mb-4 text-slate-200">Turnier einrichten</h2>
 		<p class="text-slate-400 text-sm mb-6">
-			Geben Sie die Namen aller teilnehmenden Spieler ein (mindestens 5 Spieler). Nach dem Start werden die Spieler zufällig gemischt und der Vorrunden-Spielplan automatisch generiert.
+			Geben Sie die Namen aller teilnehmenden Spieler ein (mindestens 5 Spieler). Konfigurieren Sie zudem die Anzahl der Vorrunden und die Punkte für einen Sieg.
 		</p>
 		if errorMsg != "" {
 			<div class="bg-rose-900/50 border border-rose-700 text-rose-200 px-4 py-3 rounded-lg mb-6 text-sm">
 				{ errorMsg }
 			</div>
 		}
-		<form method="POST" action="/tournament/start" class="space-y-4">
+		<form method="POST" action="/tournament/start" class="space-y-5">
 			<div>
 				<label class="block text-sm font-medium text-slate-300 mb-2">Spielernamen (ein Name pro Zeile oder durch Komma getrennt)</label>
 				<textarea 
 					name="players_input" 
-					rows="8" 
+					rows="6" 
 					required 
 					placeholder="Alice&#10;Bob&#10;Charlie&#10;David&#10;Eve"
 					class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
 				></textarea>
 			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+				<div>
+					<label class="block text-sm font-medium text-slate-300 mb-2">Anzahl Vorrunden</label>
+					<input 
+						type="number" 
+						name="preliminary_rounds" 
+						min="1" 
+						max="20" 
+						value="5" 
+						required 
+						class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
+					/>
+				</div>
+
+				<div>
+					<label class="block text-sm font-medium text-slate-300 mb-2">Punkte für Vorrunden-Sieg</label>
+					<div class="flex items-center gap-6 bg-slate-900 border border-slate-700 rounded-lg p-3">
+						<label class="flex items-center gap-2 cursor-pointer text-sm text-slate-200">
+							<input type="radio" name="win_points" value="3" checked class="text-amber-500 focus:ring-amber-500"/>
+							<span>3 Punkte</span>
+						</label>
+						<label class="flex items-center gap-2 cursor-pointer text-sm text-slate-200">
+							<input type="radio" name="win_points" value="2" class="text-amber-500 focus:ring-amber-500"/>
+							<span>2 Punkte</span>
+						</label>
+					</div>
+				</div>
+			</div>
+
 			<button 
 				type="submit" 
-				class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-3 px-4 rounded-lg shadow transition duration-150 ease-in-out text-sm"
+				class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-3 px-4 rounded-lg shadow transition duration-150 ease-in-out text-sm mt-2"
 			>
 				Turnier starten (Zufällige Reihenfolge & Spielplan erzeugen)
 			</button>
@@ -182,17 +212,33 @@ templ DashboardView(t *model.Tournament) {
 				🗓️ Spielliste (Vorrunde & KO-Runde)
 			</h2>
 			<div class="overflow-y-auto flex-1 space-y-4 pr-1">
-				<!-- Vorrunde -->
-				<div>
-					<h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Vorrunde</h3>
-					<div class="space-y-2">
-						for _, g := range tournament.GetVirtualGames(t) {
-							if g.Phase == "preliminary" {
-								@GameCard(g, t.Players)
+				<!-- Vorrunde (Collapsible if finished) -->
+				if tournament.IsPreliminaryFinished(t) {
+					<details class="bg-slate-900 rounded-lg p-3 border border-slate-700/60 group">
+						<summary class="cursor-pointer text-xs uppercase tracking-wider text-amber-400 font-bold flex items-center justify-between select-none">
+							<span>Vorrunde (Abgeschlossen - Klicken zum Ein-/Ausklappen)</span>
+							<span class="transform group-open:rotate-180 transition-transform">▼</span>
+						</summary>
+						<div class="space-y-2 mt-3 pt-3 border-t border-slate-800">
+							for _, g := range tournament.GetVirtualGames(t) {
+								if g.Phase == "preliminary" {
+									@GameCard(g, t.Players)
+								}
 							}
-						}
+						</div>
+					</details>
+				} else {
+					<div>
+						<h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Vorrunde</h3>
+						<div class="space-y-2">
+							for _, g := range tournament.GetVirtualGames(t) {
+								if g.Phase == "preliminary" {
+									@GameCard(g, t.Players)
+								}
+							}
+						</div>
 					</div>
-				</div>
+				}
 
 				<!-- KO-Runde -->
 				<div class="pt-2">

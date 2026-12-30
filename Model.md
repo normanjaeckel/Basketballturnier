@@ -13,8 +13,7 @@ Es gibt eine Vorrunde und eine KO-Runde.
 Die Vorrunde besteht aus einer bestimmten Anzahl an Spielrunden, bei der jeder
 Spieler nach einem bestimmten System mit einem anderen Spieler spielt, mit dem
 er in keiner vorherigen Runde bereits gespielt hat. Die Anzahl an Spielrunden
-wird durch eine Konstante im Quellcode festgelegt. Gehe zunächst von 6
-Spielrunden aus. Bei einer ungeraden Anzahl an Spielern gibt es jeweils einen
+wird zu Beginn festgelegt. Bei einer ungeraden Anzahl an Spielern gibt es jeweils einen
 Spieler, der aussetzt und ein Freilos bekommt.
 
 In der ersten Spielrunde der Vorrunde spielt bei einer ungeraden Anzahl an
@@ -41,11 +40,11 @@ berechnet, kaufmännisch gerundet und als ein Unentschieden gewertet, also der
 Korbdurchschnitt fiktiv als eigenen Körbe und als Körbe des Gegners. Es gibt
 also 1 Punkt.
 
-Die Tabelle der Vorrunde richtet sich zuerst nach den erreichten Punkte. Bei
+Die Tabelle der Vorrunde richtet sich zuerst nach den erreichten Punkten. Bei
 Gleichstand entscheidet die besseren Korbdifferenz, dann die höhere eigene
-Korbzahl und zuletzt die Reihenfolge in der Spielerliste, wobei ein Spieler, der
-in der Reihenfolge weiter hinten stand, besser ist.
-
+Korbzahl, dann das Ergebnis der direkten Begegnung (falls es eine solche gab)
+und zuletzt die Reihenfolge in der Spielerliste, wobei ein Spieler, der in der
+Reihenfolge weiter vorne stand, besser ist.
 
 Die KO-Runde geht mit dem Viertelfinale los, anschließend das Halbfinale, dann
 das Spiel um Platz 3 und zuletzt das Finale. Falls es weniger als 10 Spieler

@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	PreliminaryRounds      = 5
 	MinPlayers             = 5
 	QuarterfinalMinPlayers = 10
 )
 
+// GameResult stores outcome data per game.
 type GameResult struct {
 	ScoreA    int       `json:"score_a"`
 	ScoreB    int       `json:"score_b"`
@@ -21,9 +21,11 @@ type GameResult struct {
 }
 
 type Tournament struct {
-	Players     []string              `json:"players"`
-	GameResults map[string]GameResult `json:"game_results"`
-	Started     bool                  `json:"started"`
+	Players           []string              `json:"players"`
+	PreliminaryRounds int                   `json:"preliminary_rounds"`
+	WinPoints         int                   `json:"win_points"` // 3 or 2 points for a win
+	GameResults       map[string]GameResult `json:"game_results"`
+	Started           bool                  `json:"started"`
 }
 
 type Store struct {
@@ -36,8 +38,10 @@ func NewStore(path string) (*Store, error) {
 	s := &Store{
 		path: path,
 		t: &Tournament{
-			GameResults: make(map[string]GameResult),
-			Started:     false,
+			PreliminaryRounds: 5,
+			WinPoints:         3,
+			GameResults:       make(map[string]GameResult),
+			Started:           false,
 		},
 	}
 	if err := s.Load(); err != nil && !os.IsNotExist(err) {
@@ -61,6 +65,12 @@ func (s *Store) Load() error {
 	}
 	if t.GameResults == nil {
 		t.GameResults = make(map[string]GameResult)
+	}
+	if t.PreliminaryRounds <= 0 {
+		t.PreliminaryRounds = 5
+	}
+	if t.WinPoints <= 0 {
+		t.WinPoints = 3
 	}
 	s.t = t
 	return nil

@@ -133,6 +133,16 @@ func (s *Server) handleStartTournament(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	prelimRounds, err1 := strconv.Atoi(r.FormValue("preliminary_rounds"))
+	if err1 != nil || prelimRounds <= 0 {
+		prelimRounds = 5
+	}
+
+	winPts, err2 := strconv.Atoi(r.FormValue("win_points"))
+	if err2 != nil || (winPts != 2 && winPts != 3) {
+		winPts = 3
+	}
+
 	if len(rawNames) < model.MinPlayers {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		var sb strings.Builder
@@ -151,6 +161,8 @@ func (s *Server) handleStartTournament(w http.ResponseWriter, r *http.Request) {
 		}
 
 		t.Players = players
+		t.PreliminaryRounds = prelimRounds
+		t.WinPoints = winPts
 		t.Started = true
 		t.GameResults = make(map[string]model.GameResult)
 		return nil

@@ -38,7 +38,7 @@ func GeneratePreliminaryGames(players []string, preliminaryRounds int) []Virtual
 	n := len(players)
 	var games []VirtualGame
 
-	if n < model.MinPlayers {
+	if n < model.MinPlayers || preliminaryRounds <= 0 {
 		return games
 	}
 
@@ -71,7 +71,6 @@ func GeneratePreliminaryGames(players []string, preliminaryRounds int) []Virtual
 				pA := remaining[i]
 				pB := remaining[len(remaining)-1-i]
 
-				// In even rounds (r = 1, 3, 5, ... -> Round 2, 4, 6), reverse positions (pA and pB swapped)
 				if r%2 != 0 {
 					pA, pB = pB, pA
 				}
@@ -155,7 +154,12 @@ func GetVirtualGames(t *model.Tournament) []VirtualGame {
 		return nil
 	}
 
-	prelim := GeneratePreliminaryGames(t.Players, model.PreliminaryRounds)
+	rounds := t.PreliminaryRounds
+	if rounds <= 0 {
+		rounds = 5
+	}
+
+	prelim := GeneratePreliminaryGames(t.Players, rounds)
 	ko := generateKoGameSkeletons(n)
 
 	resolvedKo := GetResolvedKoGames(t)
@@ -222,6 +226,15 @@ func CalculateStandings(t *model.Tournament) []Standing {
 		return nil
 	}
 
+	rounds := t.PreliminaryRounds
+	if rounds <= 0 {
+		rounds = 5
+	}
+	winPts := t.WinPoints
+	if winPts <= 0 {
+		winPts = 3
+	}
+
 	stats := make(map[int]*struct {
 		points         int
 		basketsFor     int
@@ -240,7 +253,9 @@ func CalculateStandings(t *model.Tournament) []Standing {
 		}{}
 	}
 
-	prelimGames := GeneratePreliminaryGames(t.Players, model.PreliminaryRounds)
+	prelimGames := GeneratePreliminaryGames(t.Players, rounds)
+
+	directGames := make(map[int]map[int]struct{ sa, sb int })
 
 	for _, g := range prelimGames {
 		if g.IsBye {
@@ -262,12 +277,21 @@ func CalculateStandings(t *model.Tournament) []Standing {
 		sa := gr.ScoreA
 		sb := gr.ScoreB
 
+		if directGames[a] == nil {
+			directGames[a] = make(map[int]struct{ sa, sb int })
+		}
+		if directGames[b] == nil {
+			directGames[b] = make(map[int]struct{ sa, sb int })
+		}
+		directGames[a][b] = struct{ sa, sb int }{sa, sb}
+		directGames[b][a] = struct{ sa, sb int }{sb, sa}
+
 		if stA, ok := stats[a]; ok {
 			stA.gamesPlayed++
 			stA.basketsFor += sa
 			stA.basketsAgainst += sb
 			if sa > sb {
-				stA.points += 3
+				stA.points += winPts
 			} else if sa == sb {
 				stA.points += 1
 			}
@@ -278,7 +302,7 @@ func CalculateStandings(t *model.Tournament) []Standing {
 			stB.basketsFor += sb
 			stB.basketsAgainst += sa
 			if sb > sa {
-				stB.points += 3
+				stB.points += winPts
 			} else if sa == sb {
 				stB.points += 1
 			}
@@ -342,7 +366,18 @@ func CalculateStandings(t *model.Tournament) []Standing {
 		if si.BasketsFor != sj.BasketsFor {
 			return si.BasketsFor > sj.BasketsFor
 		}
-		return si.PlayerIndex > sj.PlayerIndex
+
+		if directGames[si.PlayerIndex] != nil {
+			if match, ok := directGames[si.PlayerIndex][sj.PlayerIndex]; ok {
+				if match.sa > match.sb {
+					return true
+				} else if match.sa < match.sb {
+					return false
+				}
+			}
+		}
+
+		return si.PlayerIndex < sj.PlayerIndex
 	})
 
 	for i := range standings {
@@ -360,7 +395,11 @@ func IsPreliminaryFinished(t *model.Tournament) bool {
 	if t == nil {
 		return false
 	}
-	prelimGames := GeneratePreliminaryGames(t.Players, model.PreliminaryRounds)
+	rounds := t.PreliminaryRounds
+	if rounds <= 0 {
+		rounds = 5
+	}
+	prelimGames := GeneratePreliminaryGames(t.Players, rounds)
 	if len(prelimGames) == 0 {
 		return false
 	}
