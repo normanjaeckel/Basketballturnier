@@ -58,7 +58,7 @@ templ Layout(title string, started bool, content templ.Component) {
 			<!-- Datastar Client Script -->
 			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.0-beta.6/bundles/datastar.js"></script>
 		</head>
-		<body class="h-full flex flex-col antialiased" data-init="get('/events')">
+		<body class="h-full flex flex-col antialiased" data-init="@get('/events')">
 			<header class="bg-slate-800 border-b border-slate-700 px-6 py-4 shadow-md">
 				<div class="max-w-7xl mx-auto flex items-center justify-between">
 					<h1 class="text-2xl font-bold tracking-tight text-amber-400 flex items-center gap-2">
@@ -93,10 +93,10 @@ templ SetupView(errorMsg string) {
 		<form method="POST" action="/tournament/start" class="space-y-5">
 			<div>
 				<label class="block text-sm font-medium text-slate-300 mb-2">Spielernamen (ein Name pro Zeile oder durch Komma getrennt)</label>
-				<textarea 
-					name="players_input" 
-					rows="6" 
-					required 
+				<textarea
+					name="players_input"
+					rows="6"
+					required
 					placeholder="Alice&#10;Bob&#10;Charlie&#10;David&#10;Eve"
 					class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
 				></textarea>
@@ -105,13 +105,13 @@ templ SetupView(errorMsg string) {
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<div>
 					<label class="block text-sm font-medium text-slate-300 mb-2">Anzahl Vorrunden</label>
-					<input 
-						type="number" 
-						name="preliminary_rounds" 
-						min="1" 
-						max="20" 
-						value="5" 
-						required 
+					<input
+						type="number"
+						name="preliminary_rounds"
+						min="1"
+						max="20"
+						value="5"
+						required
 						class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
 					/>
 				</div>
@@ -131,8 +131,8 @@ templ SetupView(errorMsg string) {
 				</div>
 			</div>
 
-			<button 
-				type="submit" 
+			<button
+				type="submit"
 				class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-3 px-4 rounded-lg shadow transition duration-150 ease-in-out text-sm mt-2"
 			>
 				Turnier starten (Zufällige Reihenfolge & Spielplan erzeugen)
@@ -282,27 +282,27 @@ templ GameCard(g tournament.VirtualGame, players []string) {
 				<span class="text-xs text-slate-500 italic">Automatisch</span>
 			} else {
 				<form method="POST" action={ templ.URL(fmt.Sprintf("/games/%s/score", g.ID)) } class="flex items-center gap-1.5">
-					<input 
-						type="number" 
-						name="score_a" 
-						min="0" 
-						required 
-						value={ getScoreStr(g.ScoreA) } 
-						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+					<input
+						type="number"
+						name="score_a"
+						min="0"
+						required
+						value={ getScoreStr(g.ScoreA) }
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
 						placeholder="A"
 					/>
 					<span class="text-slate-500 text-xs">:</span>
-					<input 
-						type="number" 
-						name="score_b" 
-						min="0" 
-						required 
-						value={ getScoreStr(g.ScoreB) } 
-						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+					<input
+						type="number"
+						name="score_b"
+						min="0"
+						required
+						value={ getScoreStr(g.ScoreB) }
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
 						placeholder="B"
 					/>
-					<button 
-						type="submit" 
+					<button
+						type="submit"
 						class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-medium shadow transition"
 					>
 						OK
@@ -331,27 +331,27 @@ templ KoGameCard(ko tournament.ResolvedKoGame, players []string, prelimFinished 
 				<span class="text-xs text-slate-500 italic">Vorrunde läuft noch</span>
 			} else {
 				<form method="POST" action={ templ.URL(fmt.Sprintf("/games/%s/score", ko.ID)) } class="flex items-center gap-1.5">
-					<input 
-						type="number" 
-						name="score_a" 
-						min="0" 
-						required 
-						value={ getScoreStr(ko.ScoreA) } 
-						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+					<input
+						type="number"
+						name="score_a"
+						min="0"
+						required
+						value={ getScoreStr(ko.ScoreA) }
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
 						placeholder="A"
 					/>
 					<span class="text-slate-500 text-xs">:</span>
-					<input 
-						type="number" 
-						name="score_b" 
-						min="0" 
-						required 
-						value={ getScoreStr(ko.ScoreB) } 
-						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+					<input
+						type="number"
+						name="score_b"
+						min="0"
+						required
+						value={ getScoreStr(ko.ScoreB) }
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
 						placeholder="B"
 					/>
-					<button 
-						type="submit" 
+					<button
+						type="submit"
 						class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-medium shadow transition"
 					>
 						OK

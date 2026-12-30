@@ -30,9 +30,10 @@ ist damit umgekehrt.
 
 So geht es weiter, bis die konfigurierbare Anzahl von Spielrunden erreicht ist.
 
-Bei jedem Einzelspiel erhält der Gewinner 3 Punkte, der Verlierer 0 Punkte. Bei
-einem Unentschieden erhalten beide Spieler je 1 Punkt. Außerdem werden für jeden
-Spieler die geworfenen Körbe erfasst, ebenso die vom jeweiligen Gegner geworfenen Körbe.
+Bei jedem Einzelspiel erhält der Gewinner 3 oder 2 Punkte (dies ist
+konfigurierbar), der Verlierer 0 Punkte. Bei einem Unentschieden erhalten beide
+Spieler je 1 Punkt. Außerdem werden für jeden Spieler die geworfenen Körbe
+erfasst, ebenso die vom jeweiligen Gegner geworfenen Körbe.
 
 Freilos bedeutet, dass der Spieler eine bestimmte fiktive Wertung erhält.
 Konkret wird der Durchschitt aller von ihm geworfenen Körbe der Vorrunde

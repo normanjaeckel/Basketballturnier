@@ -85,7 +85,7 @@ func Layout(title string, started bool, content templ.Component) templ.Component
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><!-- Tailwind CSS CDN --><script src=\"https://cdn.tailwindcss.com\"></script><!-- Datastar Client Script --><script type=\"module\" src=\"https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.0-beta.6/bundles/datastar.js\"></script></head><body class=\"h-full flex flex-col antialiased\" data-init=\"get('/events')\"><header class=\"bg-slate-800 border-b border-slate-700 px-6 py-4 shadow-md\"><div class=\"max-w-7xl mx-auto flex items-center justify-between\"><h1 class=\"text-2xl font-bold tracking-tight text-amber-400 flex items-center gap-2\">🏀 Basketballturnier</h1><span class=\"text-xs px-3 py-1 rounded-full bg-slate-700 text-slate-300 font-medium\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><!-- Tailwind CSS CDN --><script src=\"https://cdn.tailwindcss.com\"></script><!-- Datastar Client Script --><script type=\"module\" src=\"https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.0-beta.6/bundles/datastar.js\"></script></head><body class=\"h-full flex flex-col antialiased\" data-init=\"@get('/events')\"><header class=\"bg-slate-800 border-b border-slate-700 px-6 py-4 shadow-md\"><div class=\"max-w-7xl mx-auto flex items-center justify-between\"><h1 class=\"text-2xl font-bold tracking-tight text-amber-400 flex items-center gap-2\">🏀 Basketballturnier</h1><span class=\"text-xs px-3 py-1 rounded-full bg-slate-700 text-slate-300 font-medium\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
