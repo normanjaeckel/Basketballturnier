@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -10,7 +11,6 @@ import (
 	"github.com/a-h/templ"
 	"github.com/normanjaeckel/Basketballturnier/internal/model"
 	"github.com/normanjaeckel/Basketballturnier/internal/sse"
-	"github.com/normanjaeckel/Basketballturnier/internal/tournament"
 )
 
 type Server struct {
@@ -29,8 +29,6 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /", s.handleIndex)
 	mux.HandleFunc("GET /events", s.handleEvents)
 	mux.HandleFunc("POST /tournament/start", s.handleStartTournament)
-	mux.HandleFunc("GET /games/{id}/edit", s.handleEditGameForm)
-	mux.HandleFunc("GET /close-modal", s.handleCloseModal)
 	mux.HandleFunc("POST /games/{id}/score", s.handleSaveScore)
 }
 
@@ -56,7 +54,7 @@ func (s *Server) broadcastUpdate() {
 		} else {
 			component = DashboardView(t)
 		}
-		_ = component.Render(nil, &htmlStr)
+		_ = component.Render(context.Background(), &htmlStr)
 	})
 
 	msg := formatDatastarPatch("#main-content", htmlStr.String())
@@ -169,57 +167,6 @@ func (s *Server) handleStartTournament(w http.ResponseWriter, r *http.Request) {
 
 func pseudoRand(n int) int {
 	return int(time.Now().UnixNano() % int64(n))
-}
-
-func (s *Server) handleEditGameForm(w http.ResponseWriter, r *http.Request) {
-	gameID := r.PathValue("id")
-	var comp templ.Component
-
-	s.store.WithRead(func(t *model.Tournament) {
-		virtualGames := tournament.GetVirtualGames(t)
-		var targetGame *tournament.VirtualGame
-		for i := range virtualGames {
-			if virtualGames[i].ID == gameID {
-				targetGame = &virtualGames[i]
-				break
-			}
-		}
-		if targetGame == nil {
-			return
-		}
-
-		var pAName, pBName string
-		if targetGame.PlayerAIndex != nil && *targetGame.PlayerAIndex < len(t.Players) {
-			pAName = t.Players[*targetGame.PlayerAIndex]
-		}
-		if targetGame.PlayerBIndex != nil && *targetGame.PlayerBIndex < len(t.Players) {
-			pBName = t.Players[*targetGame.PlayerBIndex]
-		}
-
-		if targetGame.Phase != "preliminary" {
-			resolved := tournament.GetResolvedKoGames(t)
-			for _, ko := range resolved {
-				if ko.ID == targetGame.ID {
-					pAName = ko.PlayerAName
-					pBName = ko.PlayerBName
-				}
-			}
-		}
-
-		comp = EditGameModal(targetGame.ID, pAName, pBName, targetGame.ScoreA, targetGame.ScoreB)
-	})
-
-	if comp != nil {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = comp.Render(r.Context(), w)
-	} else {
-		w.WriteHeader(http.StatusNotFound)
-	}
-}
-
-func (s *Server) handleCloseModal(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_, _ = w.Write([]byte("<div id=\"edit-modal\"></div>"))
 }
 
 func (s *Server) handleSaveScore(w http.ResponseWriter, r *http.Request) {

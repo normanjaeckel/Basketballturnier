@@ -70,6 +70,12 @@ func GeneratePreliminaryGames(players []string, preliminaryRounds int) []Virtual
 			for i := 0; i < half; i++ {
 				pA := remaining[i]
 				pB := remaining[len(remaining)-1-i]
+
+				// In even rounds (r = 1, 3, 5, ... -> Round 2, 4, 6), reverse positions (pA and pB swapped)
+				if r%2 != 0 {
+					pA, pB = pB, pA
+				}
+
 				id := fmt.Sprintf("vr-%d-%d", r+1, i)
 				games = append(games, VirtualGame{
 					ID:           id,
@@ -99,6 +105,10 @@ func GeneratePreliminaryGames(players []string, preliminaryRounds int) []Virtual
 
 			p0 := 0
 			p1 := currentMovable[0]
+			if r%2 != 0 {
+				p0, p1 = p1, p0
+			}
+
 			id0 := fmt.Sprintf("vr-%d-0", r+1)
 			games = append(games, VirtualGame{
 				ID:           id0,
@@ -115,6 +125,10 @@ func GeneratePreliminaryGames(players []string, preliminaryRounds int) []Virtual
 			for i := 0; i < half; i++ {
 				pA := rem[i]
 				pB := rem[len(rem)-1-i]
+				if r%2 != 0 {
+					pA, pB = pB, pA
+				}
+
 				idi := fmt.Sprintf("vr-%d-%d", r+1, i+1)
 				games = append(games, VirtualGame{
 					ID:           idi,
@@ -133,6 +147,9 @@ func GeneratePreliminaryGames(players []string, preliminaryRounds int) []Virtual
 }
 
 func GetVirtualGames(t *model.Tournament) []VirtualGame {
+	if t == nil {
+		return nil
+	}
 	n := len(t.Players)
 	if n < model.MinPlayers || !t.Started {
 		return nil
@@ -157,13 +174,15 @@ func GetVirtualGames(t *model.Tournament) []VirtualGame {
 	all := append(prelim, ko...)
 
 	for i := range all {
-		if gr, ok := t.GameResults[all[i].ID]; ok {
-			sa := gr.ScoreA
-			sb := gr.ScoreB
-			ea := gr.EnteredAt
-			all[i].ScoreA = &sa
-			all[i].ScoreB = &sb
-			all[i].EnteredAt = &ea
+		if t.GameResults != nil {
+			if gr, ok := t.GameResults[all[i].ID]; ok {
+				sa := gr.ScoreA
+				sb := gr.ScoreB
+				ea := gr.EnteredAt
+				all[i].ScoreA = &sa
+				all[i].ScoreB = &sb
+				all[i].EnteredAt = &ea
+			}
 		}
 	}
 
@@ -195,6 +214,9 @@ func generateKoGameSkeletons(n int) []VirtualGame {
 }
 
 func CalculateStandings(t *model.Tournament) []Standing {
+	if t == nil {
+		return nil
+	}
 	n := len(t.Players)
 	if n == 0 || !t.Started {
 		return nil
@@ -222,6 +244,9 @@ func CalculateStandings(t *model.Tournament) []Standing {
 
 	for _, g := range prelimGames {
 		if g.IsBye {
+			continue
+		}
+		if t.GameResults == nil {
 			continue
 		}
 		gr, ok := t.GameResults[g.ID]
@@ -332,6 +357,9 @@ func roundHalfUp(val float64) float64 {
 }
 
 func IsPreliminaryFinished(t *model.Tournament) bool {
+	if t == nil {
+		return false
+	}
 	prelimGames := GeneratePreliminaryGames(t.Players, model.PreliminaryRounds)
 	if len(prelimGames) == 0 {
 		return false
@@ -340,6 +368,9 @@ func IsPreliminaryFinished(t *model.Tournament) bool {
 	for _, g := range prelimGames {
 		if g.IsBye {
 			continue
+		}
+		if t.GameResults == nil {
+			return false
 		}
 		if _, ok := t.GameResults[g.ID]; !ok {
 			return false
@@ -364,6 +395,9 @@ type ResolvedKoGame struct {
 }
 
 func GetResolvedKoGames(t *model.Tournament) []ResolvedKoGame {
+	if t == nil {
+		return nil
+	}
 	n := len(t.Players)
 	if n < model.MinPlayers || !t.Started {
 		return nil
@@ -393,10 +427,12 @@ func GetResolvedKoGames(t *model.Tournament) []ResolvedKoGame {
 	}
 
 	getStoredScore := func(id string) (*int, *int) {
-		if gr, ok := t.GameResults[id]; ok {
-			sa := gr.ScoreA
-			sb := gr.ScoreB
-			return &sa, &sb
+		if t.GameResults != nil {
+			if gr, ok := t.GameResults[id]; ok {
+				sa := gr.ScoreA
+				sb := gr.ScoreB
+				return &sa, &sb
+			}
 		}
 		return nil, nil
 	}
@@ -421,7 +457,7 @@ func GetResolvedKoGames(t *model.Tournament) []ResolvedKoGame {
 				rankB = st.Rank
 			}
 		}
-		if rankA > rankB {
+		if rankA < rankB {
 			return idxA
 		}
 		return idxB

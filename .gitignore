@@ -10,3 +10,4 @@ devenv.local.yaml
 
 # Build output
 basketball-server
+tournament.json

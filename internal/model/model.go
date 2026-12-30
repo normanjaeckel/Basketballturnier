@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	PreliminaryRounds      = 6
+	PreliminaryRounds      = 1
 	MinPlayers             = 5
 	QuarterfinalMinPlayers = 10
 )

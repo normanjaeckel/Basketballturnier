@@ -26,7 +26,8 @@ letzten Spieler und so weiter. Niemand erhält ein Freilos.
 
 In der zweiten Spielrunde der Vorrunde spielt der letzte Spieler gegen den
 drittletzten Spieler, Spieler 1 spielt gegen die vierten Spieler von hinten und
-so weiter. Der vorletzte Spieler erhält das Freilos.
+so weiter. Der vorletzte Spieler erhält das Freilos. Die Reihenfolge der Spieler
+ist damit umgekehrt.
 
 So geht es weiter, bis die konfigurierbare Anzahl von Spielrunden erreicht ist.
 
@@ -54,7 +55,7 @@ wird entschieden, wer in die KO-Runde kommt. Über ein festes System wird
 entschieden, welcher Tabellenplatz gegen welchen in der KO-Runde spielt.
 
 Sollte in der KO-Runde ein Gleichstand auftreten, gilt derjenige Spieler als
-Sieger, der in der Vorrunde den schlechteren Tabellenplatz hatte.
+Sieger, der in der Vorrunde den besseren Tabellenplatz hatte.
 
 
 ## Ablauf und Oberfläche

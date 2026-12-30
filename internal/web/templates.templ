@@ -58,7 +58,7 @@ templ Layout(title string, started bool, content templ.Component) {
 			<!-- Datastar Client Script -->
 			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.0-beta.6/bundles/datastar.js"></script>
 		</head>
-		<body class="h-full flex flex-col antialiased" data-init="@get('/events')">
+		<body class="h-full flex flex-col antialiased" data-init="get('/events')">
 			<header class="bg-slate-800 border-b border-slate-700 px-6 py-4 shadow-md">
 				<div class="max-w-7xl mx-auto flex items-center justify-between">
 					<h1 class="text-2xl font-bold tracking-tight text-amber-400 flex items-center gap-2">
@@ -231,31 +231,37 @@ templ GameCard(g tournament.VirtualGame, players []string) {
 			}
 		</div>
 
-		<div class="flex items-center gap-3">
+		<div class="flex items-center gap-2">
 			if g.IsBye {
 				<span class="text-xs text-slate-500 italic">Automatisch</span>
-			} else if g.ScoreA != nil && g.ScoreB != nil {
-				<div class="text-right">
-					<span class="font-bold text-emerald-400 text-base">{ fmt.Sprintf("%d : %d", *g.ScoreA, *g.ScoreB) }</span>
-					if g.EnteredAt != nil {
-						<div class="text-[10px] text-slate-500">Erfasst</div>
-					}
-				</div>
-				<button 
-					type="button" 
-					class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded text-xs border border-slate-600 transition"
-					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", g.ID) }
-				>
-					Bearbeiten
-				</button>
 			} else {
-				<button 
-					type="button" 
-					class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded text-xs font-medium shadow transition"
-					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", g.ID) }
-				>
-					Ergebnis erfassen
-				</button>
+				<form method="POST" action={ templ.URL(fmt.Sprintf("/games/%s/score", g.ID)) } class="flex items-center gap-1.5">
+					<input 
+						type="number" 
+						name="score_a" 
+						min="0" 
+						required 
+						value={ getScoreStr(g.ScoreA) } 
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+						placeholder="A"
+					/>
+					<span class="text-slate-500 text-xs">:</span>
+					<input 
+						type="number" 
+						name="score_b" 
+						min="0" 
+						required 
+						value={ getScoreStr(g.ScoreB) } 
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+						placeholder="B"
+					/>
+					<button 
+						type="submit" 
+						class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-medium shadow transition"
+					>
+						OK
+					</button>
+				</form>
 			}
 		</div>
 	</div>
@@ -274,82 +280,38 @@ templ KoGameCard(ko tournament.ResolvedKoGame, players []string, prelimFinished 
 			</div>
 		</div>
 
-		<div class="flex items-center gap-3">
+		<div class="flex items-center gap-2">
 			if !prelimFinished {
 				<span class="text-xs text-slate-500 italic">Vorrunde läuft noch</span>
-			} else if ko.ScoreA != nil && ko.ScoreB != nil {
-				<div class="text-right">
-					<span class="font-bold text-emerald-400 text-base">{ fmt.Sprintf("%d : %d", *ko.ScoreA, *ko.ScoreB) }</span>
-					<div class="text-[10px] text-amber-300">Sieger: { ko.WinnerName }</div>
-				</div>
-				<button 
-					type="button" 
-					class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded text-xs border border-slate-600 transition"
-					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", ko.ID) }
-				>
-					Bearbeiten
-				</button>
 			} else {
-				<button 
-					type="button" 
-					class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded text-xs font-medium shadow transition"
-					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", ko.ID) }
-				>
-					Ergebnis erfassen
-				</button>
-			}
-		</div>
-	</div>
-}
-
-templ EditGameModal(gameID string, playerAName string, playerBName string, scoreA *int, scoreB *int) {
-	<div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50" id="edit-modal">
-		<div class="bg-slate-800 border border-slate-700 rounded-xl shadow-2xl max-w-md w-full p-6">
-			<h3 class="text-lg font-semibold text-amber-400 mb-2">Spielergebnis erfassen / bearbeiten</h3>
-			<p class="text-sm text-slate-400 mb-6 font-medium">{ playerAName } vs. { playerBName }</p>
-
-			<form method="POST" action={ templ.URL(fmt.Sprintf("/games/%s/score", gameID)) } class="space-y-4">
-				<div class="grid grid-cols-2 gap-4">
-					<div>
-						<label class="block text-xs font-medium text-slate-300 mb-1">Körbe: { playerAName }</label>
-						<input 
-							type="number" 
-							name="score_a" 
-							min="0" 
-							required 
-							value={ getScoreStr(scoreA) }
-							class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 text-center font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-						/>
-					</div>
-					<div>
-						<label class="block text-xs font-medium text-slate-300 mb-1">Körbe: { playerBName }</label>
-						<input 
-							type="number" 
-							name="score_b" 
-							min="0" 
-							required 
-							value={ getScoreStr(scoreB) }
-							class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 text-center font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-						/>
-					</div>
-				</div>
-
-				<div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-700">
-					<button 
-						type="button" 
-						class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-medium px-4 py-2 rounded-lg text-sm transition"
-						data-on-click="@get('/close-modal')"
-					>
-						Abbrechen
-					</button>
+				<form method="POST" action={ templ.URL(fmt.Sprintf("/games/%s/score", ko.ID)) } class="flex items-center gap-1.5">
+					<input 
+						type="number" 
+						name="score_a" 
+						min="0" 
+						required 
+						value={ getScoreStr(ko.ScoreA) } 
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+						placeholder="A"
+					/>
+					<span class="text-slate-500 text-xs">:</span>
+					<input 
+						type="number" 
+						name="score_b" 
+						min="0" 
+						required 
+						value={ getScoreStr(ko.ScoreB) } 
+						class="w-12 bg-slate-800 border border-slate-700 rounded p-1 text-center font-bold text-sm text-emerald-400 focus:outline-none focus:ring-1 focus:ring-amber-500" 
+						placeholder="B"
+					/>
 					<button 
 						type="submit" 
-						class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-5 py-2 rounded-lg text-sm shadow transition"
+						class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-medium shadow transition"
 					>
-						Speichern
+						OK
 					</button>
-				</div>
-			</form>
+				</form>
+			}
 		</div>
 	</div>
 }
