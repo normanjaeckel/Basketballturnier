@@ -7,3 +7,6 @@ devenv.local.yaml
 
 # IDE settings
 .zed/
+
+# Build output
+basketball-server

@@ -1,0 +1,355 @@
+package web
+
+import (
+	"fmt"
+	"github.com/normanjaeckel/Basketballturnier/internal/model"
+	"github.com/normanjaeckel/Basketballturnier/internal/tournament"
+)
+
+func getStartedStatusText(started bool) string {
+	if started {
+		return "Turnier läuft"
+	}
+	return "Einrichtungsphase"
+}
+
+func getDiffClass(diff int) string {
+	if diff > 0 {
+		return "text-emerald-400"
+	} else if diff < 0 {
+		return "text-rose-400"
+	}
+	return "text-slate-400"
+}
+
+func getPlayerName(players []string, idx *int) string {
+	if idx == nil {
+		return "?"
+	}
+	if *idx >= 0 && *idx < len(players) {
+		return players[*idx]
+	}
+	return "?"
+}
+
+func getItalicClass(prelimFinished bool) string {
+	if !prelimFinished {
+		return "italic text-slate-400"
+	}
+	return ""
+}
+
+func getScoreStr(score *int) string {
+	if score != nil {
+		return fmt.Sprintf("%d", *score)
+	}
+	return ""
+}
+
+templ Layout(title string, started bool, content templ.Component) {
+	<!DOCTYPE html>
+	<html lang="de" class="h-full bg-slate-900 text-slate-100">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<!-- Tailwind CSS CDN -->
+			<script src="https://cdn.tailwindcss.com"></script>
+			<!-- Datastar Client Script -->
+			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.0-beta.6/bundles/datastar.js"></script>
+		</head>
+		<body class="h-full flex flex-col antialiased" data-init="@get('/events')">
+			<header class="bg-slate-800 border-b border-slate-700 px-6 py-4 shadow-md">
+				<div class="max-w-7xl mx-auto flex items-center justify-between">
+					<h1 class="text-2xl font-bold tracking-tight text-amber-400 flex items-center gap-2">
+						🏀 Basketballturnier
+					</h1>
+					<span class="text-xs px-3 py-1 rounded-full bg-slate-700 text-slate-300 font-medium">
+						{ getStartedStatusText(started) }
+					</span>
+				</div>
+			</header>
+			<main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6" id="main-content">
+				@content
+			</main>
+			<footer class="bg-slate-800 border-t border-slate-700 py-3 text-center text-xs text-slate-400">
+				Basketballturnier • Webanwendung ohne Authentifizierung
+			</footer>
+		</body>
+	</html>
+}
+
+templ SetupView(errorMsg string) {
+	<div class="max-w-2xl mx-auto bg-slate-800 rounded-xl shadow-xl border border-slate-700 p-6 md:p-8 mt-6">
+		<h2 class="text-xl font-semibold mb-4 text-slate-200">Turnier einrichten</h2>
+		<p class="text-slate-400 text-sm mb-6">
+			Geben Sie die Namen aller teilnehmenden Spieler ein (mindestens 5 Spieler). Nach dem Start werden die Spieler zufällig gemischt und der Vorrunden-Spielplan automatisch generiert.
+		</p>
+		if errorMsg != "" {
+			<div class="bg-rose-900/50 border border-rose-700 text-rose-200 px-4 py-3 rounded-lg mb-6 text-sm">
+				{ errorMsg }
+			</div>
+		}
+		<form method="POST" action="/tournament/start" class="space-y-4">
+			<div>
+				<label class="block text-sm font-medium text-slate-300 mb-2">Spielernamen (ein Name pro Zeile oder durch Komma getrennt)</label>
+				<textarea 
+					name="players_input" 
+					rows="8" 
+					required 
+					placeholder="Alice&#10;Bob&#10;Charlie&#10;David&#10;Eve"
+					class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+				></textarea>
+			</div>
+			<button 
+				type="submit" 
+				class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-3 px-4 rounded-lg shadow transition duration-150 ease-in-out text-sm"
+			>
+				Turnier starten (Zufällige Reihenfolge & Spielplan erzeugen)
+			</button>
+		</form>
+	</div>
+}
+
+templ DashboardView(t *model.Tournament) {
+	<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
+		<!-- Kachel 1: Tabelle & KO-Ergebnisse -->
+		<div class="bg-slate-800 rounded-xl shadow-xl border border-slate-700 p-5 flex flex-col overflow-hidden">
+			<h2 class="text-lg font-semibold text-amber-400 mb-4 flex items-center gap-2">
+				📊 Vorrunden-Tabelle
+			</h2>
+			<div class="overflow-x-auto flex-1">
+				<table class="w-full text-left text-sm">
+					<thead class="bg-slate-900 text-slate-400 uppercase text-xs tracking-wider">
+						<tr>
+							<th class="p-3">Pl.</th>
+							<th class="p-3">Spieler</th>
+							<th class="p-3 text-center">Pkt.</th>
+							<th class="p-3 text-center">Körbe+</th>
+							<th class="p-3 text-center">Körbe-</th>
+							<th class="p-3 text-center">Diff</th>
+							<th class="p-3 text-center">Sp.</th>
+							<th class="p-3 text-center">Freil.</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-700">
+						for _, st := range tournament.CalculateStandings(t) {
+							<tr class="hover:bg-slate-750 transition">
+								<td class="p-3 font-bold text-amber-400">{ fmt.Sprintf("%d.", st.Rank) }</td>
+								<td class="p-3 font-medium text-slate-200">{ st.PlayerName }</td>
+								<td class="p-3 text-center font-bold text-emerald-400">{ fmt.Sprintf("%d", st.Points) }</td>
+								<td class="p-3 text-center text-slate-300">{ fmt.Sprintf("%d", st.BasketsFor) }</td>
+								<td class="p-3 text-center text-slate-300">{ fmt.Sprintf("%d", st.BasketsAgainst) }</td>
+								<td class={ "p-3 text-center font-medium", getDiffClass(st.BasketDiff) }>
+									{ fmt.Sprintf("%+d", st.BasketDiff) }
+								</td>
+								<td class="p-3 text-center text-slate-400">{ fmt.Sprintf("%d", st.GamesPlayed) }</td>
+								<td class="p-3 text-center text-slate-400">{ fmt.Sprintf("%d", st.Byes) }</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+
+			if tournament.IsPreliminaryFinished(t) {
+				<div class="mt-6 pt-4 border-t border-slate-700">
+					<h3 class="text-md font-semibold text-amber-400 mb-3">🏆 KO-Runde Ergebnisse</h3>
+					<div class="space-y-2">
+						for _, ko := range tournament.GetResolvedKoGames(t) {
+							<div class="bg-slate-900 p-3 rounded-lg flex items-center justify-between text-sm">
+								<div>
+									<span class="text-xs uppercase px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold mr-2">{ ko.Phase }</span>
+									<span class="text-slate-200 font-medium">{ ko.PlayerAName } vs. { ko.PlayerBName }</span>
+								</div>
+								<div>
+									if ko.ScoreA != nil && ko.ScoreB != nil {
+										<span class="font-bold text-emerald-400">{ fmt.Sprintf("%d : %d", *ko.ScoreA, *ko.ScoreB) }</span>
+										<span class="ml-2 text-xs text-slate-400">(Sieger: <strong class="text-amber-300">{ ko.WinnerName }</strong>)</span>
+									} else {
+										<span class="text-xs text-slate-500 italic">Offen</span>
+									}
+								</div>
+							</div>
+						}
+					</div>
+				</div>
+			}
+		</div>
+
+		<!-- Kachel 2: Spielliste -->
+		<div class="bg-slate-800 rounded-xl shadow-xl border border-slate-700 p-5 flex flex-col overflow-hidden">
+			<h2 class="text-lg font-semibold text-amber-400 mb-4 flex items-center gap-2">
+				🗓️ Spielliste (Vorrunde & KO-Runde)
+			</h2>
+			<div class="overflow-y-auto flex-1 space-y-4 pr-1">
+				<!-- Vorrunde -->
+				<div>
+					<h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Vorrunde</h3>
+					<div class="space-y-2">
+						for _, g := range tournament.GetVirtualGames(t) {
+							if g.Phase == "preliminary" {
+								@GameCard(g, t.Players)
+							}
+						}
+					</div>
+				</div>
+
+				<!-- KO-Runde -->
+				<div class="pt-2">
+					<h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">KO-Runde</h3>
+					<div class="space-y-2">
+						for _, ko := range tournament.GetResolvedKoGames(t) {
+							@KoGameCard(ko, t.Players, tournament.IsPreliminaryFinished(t))
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+templ GameCard(g tournament.VirtualGame, players []string) {
+	<div class="bg-slate-900 rounded-lg p-3 border border-slate-700/60 flex items-center justify-between text-sm">
+		<div class="flex-1">
+			<div class="flex items-center gap-2 mb-1">
+				<span class="text-xs text-slate-400 bg-slate-800 px-2 py-0.5 rounded font-mono">R{ fmt.Sprintf("%d", g.Round) }</span>
+				if g.IsBye {
+					<span class="text-xs text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded font-medium">Freilos</span>
+				}
+			</div>
+			if g.IsBye {
+				<div class="text-slate-200">
+					<span class="font-medium text-amber-200">{ getPlayerName(players, g.PlayerAIndex) }</span>
+					<span class="text-xs text-slate-400 ml-2">(hat Freilos in dieser Runde)</span>
+				</div>
+			} else {
+				<div class="text-slate-200 font-medium">
+					<span>{ getPlayerName(players, g.PlayerAIndex) }</span>
+					<span class="text-slate-500 mx-2">vs.</span>
+					<span>{ getPlayerName(players, g.PlayerBIndex) }</span>
+				</div>
+			}
+		</div>
+
+		<div class="flex items-center gap-3">
+			if g.IsBye {
+				<span class="text-xs text-slate-500 italic">Automatisch</span>
+			} else if g.ScoreA != nil && g.ScoreB != nil {
+				<div class="text-right">
+					<span class="font-bold text-emerald-400 text-base">{ fmt.Sprintf("%d : %d", *g.ScoreA, *g.ScoreB) }</span>
+					if g.EnteredAt != nil {
+						<div class="text-[10px] text-slate-500">Erfasst</div>
+					}
+				</div>
+				<button 
+					type="button" 
+					class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded text-xs border border-slate-600 transition"
+					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", g.ID) }
+				>
+					Bearbeiten
+				</button>
+			} else {
+				<button 
+					type="button" 
+					class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded text-xs font-medium shadow transition"
+					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", g.ID) }
+				>
+					Ergebnis erfassen
+				</button>
+			}
+		</div>
+	</div>
+}
+
+templ KoGameCard(ko tournament.ResolvedKoGame, players []string, prelimFinished bool) {
+	<div class="bg-slate-900 rounded-lg p-3 border border-slate-700/60 flex items-center justify-between text-sm">
+		<div class="flex-1">
+			<div class="flex items-center gap-2 mb-1">
+				<span class="text-xs text-amber-400 bg-slate-800 px-2 py-0.5 rounded font-mono uppercase">{ ko.Phase }</span>
+			</div>
+			<div class="text-slate-200 font-medium">
+				<span class={ getItalicClass(prelimFinished) }>{ ko.PlayerAName }</span>
+				<span class="text-slate-500 mx-2">vs.</span>
+				<span class={ getItalicClass(prelimFinished) }>{ ko.PlayerBName }</span>
+			</div>
+		</div>
+
+		<div class="flex items-center gap-3">
+			if !prelimFinished {
+				<span class="text-xs text-slate-500 italic">Vorrunde läuft noch</span>
+			} else if ko.ScoreA != nil && ko.ScoreB != nil {
+				<div class="text-right">
+					<span class="font-bold text-emerald-400 text-base">{ fmt.Sprintf("%d : %d", *ko.ScoreA, *ko.ScoreB) }</span>
+					<div class="text-[10px] text-amber-300">Sieger: { ko.WinnerName }</div>
+				</div>
+				<button 
+					type="button" 
+					class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded text-xs border border-slate-600 transition"
+					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", ko.ID) }
+				>
+					Bearbeiten
+				</button>
+			} else {
+				<button 
+					type="button" 
+					class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded text-xs font-medium shadow transition"
+					data-on-click={ fmt.Sprintf("@get('/games/%s/edit')", ko.ID) }
+				>
+					Ergebnis erfassen
+				</button>
+			}
+		</div>
+	</div>
+}
+
+templ EditGameModal(gameID string, playerAName string, playerBName string, scoreA *int, scoreB *int) {
+	<div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50" id="edit-modal">
+		<div class="bg-slate-800 border border-slate-700 rounded-xl shadow-2xl max-w-md w-full p-6">
+			<h3 class="text-lg font-semibold text-amber-400 mb-2">Spielergebnis erfassen / bearbeiten</h3>
+			<p class="text-sm text-slate-400 mb-6 font-medium">{ playerAName } vs. { playerBName }</p>
+
+			<form method="POST" action={ templ.URL(fmt.Sprintf("/games/%s/score", gameID)) } class="space-y-4">
+				<div class="grid grid-cols-2 gap-4">
+					<div>
+						<label class="block text-xs font-medium text-slate-300 mb-1">Körbe: { playerAName }</label>
+						<input 
+							type="number" 
+							name="score_a" 
+							min="0" 
+							required 
+							value={ getScoreStr(scoreA) }
+							class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 text-center font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+						/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-slate-300 mb-1">Körbe: { playerBName }</label>
+						<input 
+							type="number" 
+							name="score_b" 
+							min="0" 
+							required 
+							value={ getScoreStr(scoreB) }
+							class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-100 text-center font-bold text-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+						/>
+					</div>
+				</div>
+
+				<div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-700">
+					<button 
+						type="button" 
+						class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-medium px-4 py-2 rounded-lg text-sm transition"
+						data-on-click="@get('/close-modal')"
+					>
+						Abbrechen
+					</button>
+					<button 
+						type="submit" 
+						class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-5 py-2 rounded-lg text-sm shadow transition"
+					>
+						Speichern
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}
